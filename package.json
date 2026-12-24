@@ -1,6 +1,6 @@
 {
   "name": "account-book",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "B/S 架构个人记账系统：Node.js + Express + Supabase",
   "main": "server.js",
