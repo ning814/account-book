@@ -26,8 +26,12 @@ const CATEGORIES = {
   ]
 };
 
-const ALL_CATEGORIES = [...CATEGORIES.expense, ...CATEGORIES.income];
-const CAT_MAP = Object.fromEntries(ALL_CATEGORIES.map((c) => [c.name, c]));
+// 注意：收支两侧都有「其他」，按名称映射会互相覆盖，
+// 因此按「类型:名称」建索引，取分类时必须带上当前收支类型。
+const CAT_MAP = {};
+CATEGORIES.expense.forEach((c) => { CAT_MAP['expense:' + c.name] = c; });
+CATEGORIES.income.forEach((c) => { CAT_MAP['income:' + c.name] = c; });
+const catOf = (type, name) => CAT_MAP[type + ':' + name] || { color: '#94a3b8', icon: 'i-spark' };
 
 // ===== DOM 引用 =====
 const $ = (id) => document.getElementById(id);
@@ -64,9 +68,9 @@ function showMsg(text, ok = false) {
   if (ok) setTimeout(() => { formMsg.textContent = ''; }, 2500);
 }
 
-/** 列表里的分类图标 */
-function catBadge(name) {
-  const c = CAT_MAP[name] || { color: '#94a3b8', icon: 'i-spark' };
+/** 列表里的分类图标（需带收支类型，避免收支同名「其他」串用） */
+function catBadge(type, name) {
+  const c = catOf(type, name);
   return `<span class="cat-badge" style="--c:${c.color}"><svg><use href="#${c.icon}"></use></svg></span>`;
 }
 
@@ -90,15 +94,15 @@ function renderCatGrid(type) {
       <span class="cat-icon"><svg><use href="#${cat.icon}"></use></svg></span>
       <span class="cat-name">${cat.name}</span>
     `;
-    btn.addEventListener('click', () => setCategory(cat.name));
+    btn.addEventListener('click', () => setCategory(currentType(), cat.name));
     grid.appendChild(btn);
   });
 }
 
-/** 选中一级分类后，联动刷新二级分类 */
-function setCategory(name) {
-  const cat = CAT_MAP[name];
-  if (!cat) return;
+/** 选中一级分类后，联动刷新二级分类（type 为 expense / income） */
+function setCategory(type, name) {
+  const cat = catOf(type, name);
+  if (!CAT_MAP[type + ':' + name]) return;
 
   $('category').value = name;
   document.querySelectorAll('#catGrid .cat-item').forEach((el) => {
@@ -143,7 +147,7 @@ function setSub(sub) {
 
   // 默认支出 → 餐饮 → 早餐
   renderCatGrid('expense');
-  setCategory('餐饮');
+  setCategory('expense', '餐饮');
 
   // 收入 / 支出切换：重建一级分类，并给一个合理默认值
   document.querySelectorAll('#typeSwitch .seg').forEach((seg) => {
@@ -153,7 +157,7 @@ function setSub(sub) {
 
       const type = seg.querySelector('input').value;
       renderCatGrid(type);
-      setCategory(type === 'income' ? '工资' : '餐饮');
+      setCategory(type, type === 'income' ? '工资' : '餐饮');
     });
   });
 
@@ -260,7 +264,7 @@ function renderList(bills) {
       <td><span class="tag ${bill.type}">${isIncome ? '收入' : '支出'}</span></td>
       <td>
         <span class="cat-cell">
-          ${catBadge(bill.category)}
+          ${catBadge(bill.type, bill.category)}
           <span class="cat-text">
             <b>${bill.category}</b>
             ${bill.sub_category ? `<em>${bill.sub_category}</em>` : ''}
@@ -330,7 +334,7 @@ function renderRank(labels, data, total) {
     .slice(0, 4);
 
   wrap.innerHTML = rows.map((r) => {
-    const c = CAT_MAP[r.name] || { color: '#94a3b8', icon: 'i-spark' };
+    const c = catOf('expense', r.name);
     return `
       <div class="rank-item" style="--c:${c.color}">
         <span class="rank-badge"><svg><use href="#${c.icon}"></use></svg></span>
@@ -364,7 +368,7 @@ function renderChart(bills) {
   if (pieChart) { pieChart.destroy(); pieChart = null; }
   if (!labels.length) return;
 
-  const colors = labels.map((name) => (CAT_MAP[name] || {}).color || '#94a3b8');
+  const colors = labels.map((name) => catOf('expense', name).color);
 
   pieChart = new Chart($('pieChart').getContext('2d'), {
     type: 'doughnut',
