@@ -165,6 +165,12 @@ function setSub(sub) {
   monthFilter.addEventListener('change', loadBills);
   $('refreshBtn').addEventListener('click', loadBills);
 
+  // 退出登录：清除本地登录状态并返回登录页
+  $('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('jianshi_session');
+    location.replace('/login.html');
+  });
+
   loadBills();
 })();
 

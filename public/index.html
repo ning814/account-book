@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>简记 · 个人记账系统</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- 未登录先跳转到登录页 -->
+  <script>
+    if (!localStorage.getItem('jianshi_session')) { location.replace('/login.html'); }
+  </script>
   <!-- 饼图使用 Chart.js（本地文件，无需构建，离线也能用） -->
   <script src="vendor/chart.umd.min.js"></script>
 </head>
@@ -118,6 +122,7 @@
         <label for="monthFilter">账期</label>
         <input type="month" id="monthFilter" />
       </div>
+      <button class="btn-logout" id="logoutBtn" type="button">退出登录</button>
     </div>
   </header>
 

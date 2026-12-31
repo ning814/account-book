@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>简记 · 登录</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // 已登录则直接进入主页
+    if (localStorage.getItem('jianshi_session')) { location.replace('/'); }
+  </script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="login-card">
+    <div class="brand login-brand">
+      <span class="logo">¥</span>
+      <h1>简记</h1>
+      <p>个人收支记账系统 · 登录</p>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="login-field">
+        <label for="username">账号</label>
+        <div class="login-input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
+          <input type="text" id="username" autocomplete="username" placeholder="请输入账号" />
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label for="password">密码</label>
+        <div class="login-input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input type="password" id="password" autocomplete="current-password" placeholder="请输入密码" />
+          <button type="button" class="eye-btn" id="togglePwd" aria-label="显示或隐藏密码">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login">登 录</button>
+      <p class="login-msg" id="loginMsg"></p>
+      <p class="login-hint">演示页面：账号、密码可任意填写</p>
+    </form>
+  </div>
+
+  <script>
+    var form = document.getElementById('loginForm');
+    var username = document.getElementById('username');
+    var password = document.getElementById('password');
+    var msg = document.getElementById('loginMsg');
+
+    document.getElementById('togglePwd').addEventListener('click', function () {
+      password.type = password.type === 'password' ? 'text' : 'password';
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = username.value.trim();
+      var pwd = password.value.trim();
+      msg.textContent = '';
+
+      if (!name) { msg.textContent = '请输入账号'; username.focus(); return; }
+      if (!pwd) { msg.textContent = '请输入密码'; password.focus(); return; }
+
+      // 演示登录：仅在本地记录登录状态，不做后端校验
+      localStorage.setItem('jianshi_session', name);
+      location.replace('/');
+    });
+  </script>
+</body>
+</html>
